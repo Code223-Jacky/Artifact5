@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Website That Lets You Leave</title>
+<meta name="description" content="A quiet interactive artwork about leaving, resting, and enough.">
+<style>
+:root{
+  --paper:#f3eee3; --ink:#3a382f; --quiet:#7b7666; --line:#b9b19b;
+  --moss:#6f7d55; --sage:#9ba67f; --bark:#7d6a52; --clay:#a8896a; --focus:#5b6b8a;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--serif); font-size:1.0625rem; line-height:1.7;
+  display:grid; grid-template-rows:1fr auto; min-height:100vh; min-height:100dvh;
+  -webkit-font-smoothing:antialiased;
+}
+main{display:grid; place-items:center; padding:3rem 1.5rem 1rem; text-align:center}
+.view{display:flex; flex-direction:column; align-items:center; gap:2.25rem; max-width:34rem; width:100%}
+[hidden]{display:none !important}
+.fade{animation:fade 2.4s ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+h1{font-weight:400; font-size:clamp(1.9rem,5.5vw,3rem); line-height:1.2; letter-spacing:.005em; margin:0}
+.msg{margin:0; font-style:italic; color:var(--quiet); font-size:1.15rem; max-width:26rem}
+.msg:empty{display:none}
+
+.choices{display:flex; gap:1rem; flex-wrap:wrap; justify-content:center}
+.btn{
+  font:inherit; font-size:.8rem; letter-spacing:.2em; color:var(--ink);
+  background:transparent; border:1px solid var(--line); border-radius:2px;
+  padding:.9rem 1.6rem; min-width:13rem; cursor:pointer;
+  transition:background-color .8s ease,border-color .8s ease;
+}
+.btn:hover{background:rgba(125,106,82,.1); border-color:var(--bark)}
+.btn:focus-visible,.link:focus-visible,#plant:focus-visible{outline:2px solid var(--focus); outline-offset:5px}
+
+/* plant */
+#plant{
+  background:none; border:0; padding:0; cursor:pointer; width:min(62vw,15rem);
+  border-radius:50%; -webkit-tap-highlight-color:transparent;
+}
+#plant[aria-disabled="true"]{cursor:default}
+#plant svg{display:block; width:100%; height:auto; overflow:visible}
+.sway{transform-origin:100px 232px; animation:sway 11s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
+#stem{stroke-dasharray:100; stroke-dashoffset:75; transition:stroke-dashoffset 2.4s ease}
+.leaf{transform:scale(0); transform-origin:0 0; transition:transform 2.6s cubic-bezier(.2,.7,.2,1)}
+.leaf.on{transform:scale(1)}
+.leaf.on{animation:breathe 9s ease-in-out 2.6s infinite alternate}
+@keyframes breathe{from{transform:scale(1)}to{transform:scale(1.035)}}
+
+/* footer */
+footer{padding:1.5rem 1.5rem 2rem; display:flex; gap:2rem; justify-content:center; flex-wrap:wrap}
+.link{
+  font:inherit; font-size:.72rem; letter-spacing:.2em; color:var(--quiet);
+  background:none; border:0; padding:.5rem .25rem; cursor:pointer;
+  border-bottom:1px solid transparent; transition:color .8s ease,border-color .8s ease;
+}
+.link:hover{color:var(--ink); border-bottom-color:var(--line)}
+
+#about{max-width:34rem; margin:0 auto; padding:0 1.5rem 3rem; color:var(--quiet); font-size:.98rem; text-align:left}
+#about p{margin:0 0 1rem}
+#about cite{font-style:italic; color:var(--ink)}
+
+/* rest: everything softens and stills */
+.softer{transition:opacity 6s ease}
+body.rest .softer{opacity:.22}
+body.rest .link:hover,body.rest .link:focus-visible{color:var(--ink)}
+body.rest *{animation-play-state:paused !important}
+body.rest #endmsg{display:none}
+
+/* leave: everything stops */
+body.left *{animation:none !important; transition:none !important}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important; transition-duration:.01ms !important}
+  body.rest .softer{opacity:.22}
+}
+</style>
+</head>
+<body>
+
+<main>
+  <section id="enter" class="view fade" aria-labelledby="t-enter">
+    <h1 id="t-enter" tabindex="-1">You don’t have to stay.</h1>
+    <div class="choices">
+      <button class="btn" id="stay" type="button">STAY A LITTLE</button>
+      <button class="btn" id="leave1" type="button">LEAVE PEACEFULLY</button>
+    </div>
+  </section>
+
+  <section id="garden" class="view" hidden aria-label="Garden">
+    <button id="plant" type="button" aria-label="Grow a leaf">
+      <svg viewBox="0 0 200 260" role="img" aria-label="A small plant in a clay pot">
+        <g class="sway">
+          <path id="stem" pathLength="100" d="M100 232 C97 190 103 150 100 58" fill="none" stroke="var(--moss)" stroke-width="3" stroke-linecap="round"/>
+          <g transform="translate(100 196) rotate(-24)"><path class="leaf" d="M0 0C16-24 46-24 60-4C42 14 14 14 0 0Z" fill="var(--sage)"/></g>
+          <g transform="translate(100 168) scale(-1 1) rotate(-22)"><path class="leaf" d="M0 0C16-24 46-24 60-4C42 14 14 14 0 0Z" fill="var(--moss)"/></g>
+          <g transform="translate(100 140) rotate(-26)"><path class="leaf" d="M0 0C16-24 46-24 60-4C42 14 14 14 0 0Z" fill="var(--sage)"/></g>
+          <g transform="translate(100 112) scale(-1 1) rotate(-24)"><path class="leaf" d="M0 0C16-24 46-24 60-4C42 14 14 14 0 0Z" fill="var(--moss)"/></g>
+          <g transform="translate(100 84) rotate(-62) scale(.8)"><path class="leaf" d="M0 0C16-24 46-24 60-4C42 14 14 14 0 0Z" fill="var(--sage)"/></g>
+        </g>
+        <path d="M58 226H142L132 256H68Z" fill="var(--clay)"/>
+        <rect x="54" y="220" width="92" height="9" rx="2" fill="var(--bark)"/>
+      </svg>
+    </button>
+    <p class="msg" id="endmsg" role="status"></p>
+  </section>
+
+  <section id="restwrap" class="view fade" hidden style="margin-top:2.5rem">
+    <p class="msg" id="restmsg"></p>
+    <button class="btn" id="return" type="button" aria-describedby="restmsg">RETURN</button>
+  </section>
+
+  <section id="left" class="view" hidden>
+    <p class="msg" id="leftmsg" style="font-size:1.4rem;color:var(--ink)"></p>
+    <button class="btn" id="restart" type="button" aria-describedby="leftmsg">RESTART</button>
+  </section>
+</main>
+
+<div>
+  <div id="about" hidden>
+    <p>This piece is inspired by the reading <cite>How to Write Nonviolent Creative Code — A WIP Introduction</cite>, which asks creative coders to honor the land, the body, the small, people, and exchange.</p>
+    <p>Nonviolent design here means asking before taking: no hooks, no streaks, no guilt. Consent means leaving is always one click, with nothing to confirm. Rest means the page can go quiet and wait without penalty. And the plant stops at five leaves, as a refusal of infinite growth.</p>
+    <p>A website does not have to demand more of its visitors to be meaningful. Nothing is collected, stored, or sent; whatever happens here lives only in this tab’s memory.</p>
+  </div>
+  <footer id="foot">
+    <button class="link softer" id="break" type="button">TAKE A BREAK</button>
+    <button class="link softer" id="aboutbtn" type="button" aria-expanded="false" aria-controls="about">ABOUT</button>
+    <button class="link softer" id="leave2" type="button">LEAVE PEACEFULLY</button>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var MAX = 5;
+  var leaves = 0;           // progress lives only in memory
+  var view = 'enter', prev = 'enter';
+  var $ = function(id){ return document.getElementById(id); };
+  var body = document.body;
+  var secs = { enter:$('enter'), garden:$('garden'), left:$('left') };
+  var leafEls = document.querySelectorAll('.leaf');
+  var stem = $('stem');
+
+  function paintPlant(){
+    for (var i = 0; i < leafEls.length; i++) leafEls[i].classList.toggle('on', i < leaves);
+    stem.style.strokeDashoffset = String(75 - leaves * 15);
+    $('plant').setAttribute('aria-disabled', leaves >= MAX ? 'true' : 'false');
+    $('plant').setAttribute('aria-label', leaves >= MAX ? 'The plant has stopped growing' : 'Grow a leaf');
+    $('endmsg').textContent = leaves >= MAX ? 'Not everything needs to keep growing.' : '';
+  }
+
+  function show(name){
+    view = name;
+    for (var k in secs){
+      secs[k].hidden = (k !== name);
+      secs[k].classList.remove('fade');
+    }
+    if (name === 'garden' || name === 'enter'){ void secs[name].offsetWidth; if (name==='enter') secs[name].classList.add('fade'); }
+    $('foot').hidden = (name === 'left') ? false : false;
+    $('break').hidden = (name === 'left');
+    $('leave2').hidden = (name === 'left');
+    if (name === 'left'){ $('aboutbtn').hidden = false; }
+  }
+
+  function toGarden(){
+    show('garden'); paintPlant();
+    $('plant').focus({preventScroll:true});
+  }
+
+  function leave(){
+    body.classList.remove('rest');
+    $('restwrap').hidden = true;
+    $('restmsg').textContent = '';
+    show('left');
+    $('leftmsg').textContent = 'Thank you for visiting. You owe this website nothing.';
+    body.classList.add('left');
+    $('restart').focus({preventScroll:true});
+  }
+
+  function rest(){
+    if (view === 'left' || body.classList.contains('rest')) return;
+    prev = view;
+    body.classList.add('rest');
+    $('restmsg').textContent = 'Nothing here will disappear because you left.';
+    $('restwrap').hidden = false;
+    $('break').hidden = true;
+    $('return').focus({preventScroll:true});
+  }
+
+  function back(){
+    body.classList.remove('rest');
+    $('restwrap').hidden = true;
+    $('restmsg').textContent = '';
+    $('break').hidden = false;
+    var target = (prev === 'garden') ? $('plant') : $('stay');
+    target.focus({preventScroll:true});
+  }
+
+  function restart(){
+    leaves = 0; prev = 'enter';
+    body.classList.remove('left','rest');
+    $('leftmsg').textContent = '';
+    paintPlant();
+    show('enter');
+    $('break').hidden = false; $('leave2').hidden = false;
+    $('t-enter').focus({preventScroll:true});
+  }
+
+  $('stay').addEventListener('click', toGarden);
+  $('leave1').addEventListener('click', leave);
+  $('leave2').addEventListener('click', leave);
+  $('break').addEventListener('click', rest);
+  $('return').addEventListener('click', back);
+  $('restart').addEventListener('click', restart);
+
+  $('plant').addEventListener('click', function(){
+    if (body.classList.contains('rest') || leaves >= MAX) return;
+    leaves++;
+    paintPlant();
+  });
+
+  $('aboutbtn').addEventListener('click', function(){
+    var open = $('about').hidden;
+    $('about').hidden = !open;
+    this.setAttribute('aria-expanded', String(open));
+    if (open) $('about').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block:'nearest'});
+  });
+
+  paintPlant();
+})();
+</script>
+</body>
+</html>
